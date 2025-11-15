@@ -1,0 +1,243 @@
+# 탭 클릭 이벤트 및 라우팅 설명
+
+## 작성일: 2025-11-14
+
+---
+
+## 1. 탭 네비게이션 문법
+
+### 기본 구조 (app/(tabs)/_layout.tsx)
+
+```javascript
+import { Tabs } from "expo-router";
+
+export default function TabLayout() {
+  return (
+    <Tabs>
+      <Tabs.Screen
+        name="index"           // 파일명 (index.tsx)
+        options={{
+          title: "Home",       // 탭 제목
+          tabBarIcon: ({ color }) => <IconSymbol ... />
+        }}
+      />
+      <Tabs.Screen
+        name="chat"            // chat.tsx 파일과 연결
+        options={{
+          title: "Chat",
+          tabBarIcon: ({ color }) => <IconSymbol ... />
+        }}
+      />
+    </Tabs>
+  );
+}
+```
+
+---
+
+## 2. 라우팅 방식
+
+### ✅ 자동 파일 기반 라우팅 (File-Based Routing)
+
+```
+<Tabs.Screen name="chat" />
+    ↓ 자동 연결
+app/(tabs)/chat.tsx
+    ↓ URL
+/chat
+```
+
+**동작 원리**:
+1. `name="chat"` → `app/(tabs)/chat.tsx` 파일 자동 탐색
+2. 탭 클릭 → Expo Router가 자동으로 해당 파일 렌더링
+3. URL 변경: `/chat`으로 자동 업데이트
+
+**특징**:
+- ❌ onClick 이벤트 작성 불필요
+- ❌ 수동 라우팅 로직 불필요
+- ✅ 파일만 생성하면 자동으로 라우트 생성
+- ✅ Next.js App Router와 동일한 방식
+
+---
+
+## 3. Tabs vs Link 비교
+
+### 📊 Tabs (하단 탭 네비게이션)
+
+```javascript
+// app/(tabs)/_layout.tsx
+<Tabs>
+  <Tabs.Screen name="chat" options={{ title: "Chat" }} />
+</Tabs>
+```
+
+**용도**: 앱의 **주요 섹션 전환**
+- 하단에 고정된 탭바
+- 항상 화면에 표시
+- 앱의 메인 네비게이션
+
+**특징**:
+- ✅ 자동 파일 연결 (name="chat" → chat.tsx)
+- ✅ 아이콘 + 제목 표시
+- ✅ 활성 탭 하이라이트
+- ✅ 햅틱 피드백 (진동)
+- ❌ 수동 onClick 이벤트 없음
+
+**언제 사용?**
+- 앱의 주요 화면 4-5개 (Home, Chat, Learn, Profile)
+- 사용자가 자주 전환하는 화면
+
+---
+
+### 🔗 Link (일반 페이지 이동)
+
+```javascript
+// 페이지 내부에서 사용
+import { Link } from "expo-router";
+
+<Link href="/modal">
+  <ThemedText>모달 열기</ThemedText>
+</Link>
+```
+
+**용도**: **특정 페이지로 이동**
+- 버튼 클릭, 텍스트 클릭 등
+- 페이지 내부에서 다른 페이지로 이동
+- 일반적인 네비게이션
+
+**특징**:
+- ✅ href로 경로 지정 (href="/modal")
+- ✅ 클릭 가능한 요소 감싸기
+- ✅ 롱프레스 메뉴 지원 (Link.Menu)
+- ✅ 임의의 위치에 배치 가능
+- ❌ 탭바에 표시 안 됨
+
+**언제 사용?**
+- 상세 페이지 이동 (예: 채팅방 → 채팅 상세)
+- 설정 페이지, 프로필 편집 등
+- 모달, 풀스크린 화면
+
+---
+
+## 4. 비교 표
+
+| 항목 | Tabs | Link |
+|------|------|------|
+| **위치** | 하단 고정 탭바 | 페이지 내부 어디든 |
+| **용도** | 메인 섹션 전환 | 특정 페이지 이동 |
+| **파일 연결** | name="chat" → chat.tsx | href="/modal" → modal.tsx |
+| **아이콘** | tabBarIcon 필수 | 선택 사항 |
+| **항상 표시** | ✅ 예 | ❌ 아니오 |
+| **onClick** | 자동 처리 | 자동 처리 |
+| **햅틱** | ✅ HapticTab | ❌ 없음 |
+
+---
+
+## 5. 실제 사용 예시
+
+### 예시 1: Tabs (하단 탭 네비게이션)
+
+```javascript
+// app/(tabs)/_layout.tsx
+<Tabs>
+  <Tabs.Screen name="index" options={{ title: "Home" }} />
+  <Tabs.Screen name="chat" options={{ title: "Chat" }} />
+  <Tabs.Screen name="learn" options={{ title: "Learn" }} />
+  <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+</Tabs>
+```
+
+**결과**: 하단에 4개 탭 표시, 클릭하면 각 페이지로 전환
+
+---
+
+### 예시 2: Link (페이지 내부 이동)
+
+```javascript
+// app/(tabs)/profile.tsx
+import { Link } from "expo-router";
+
+export default function ProfileScreen() {
+  return (
+    <ThemedView>
+      <ThemedText>프로필</ThemedText>
+
+      {/* 설정 페이지로 이동 */}
+      <Link href="/settings">
+        <ThemedText>설정으로 가기</ThemedText>
+      </Link>
+
+      {/* 로그아웃 페이지로 이동 */}
+      <Link href="/logout">
+        <ThemedText>로그아웃</ThemedText>
+      </Link>
+    </ThemedView>
+  );
+}
+```
+
+**결과**: 클릭 가능한 텍스트, 클릭하면 해당 페이지로 이동
+
+---
+
+## 6. 고급 기능
+
+### Tabs 추가 옵션
+
+```javascript
+<Tabs
+  screenOptions={{
+    tabBarActiveTintColor: Colors.tint,  // 활성 탭 색상
+    headerShown: false,                  // 상단 헤더 숨김
+    tabBarButton: HapticTab,             // 햅틱 피드백
+  }}
+>
+  <Tabs.Screen
+    name="settings"
+    options={{
+      href: null,  // 탭바에 표시 안 함 (숨김)
+    }}
+  />
+</Tabs>
+```
+
+### Link 추가 옵션
+
+```javascript
+<Link href="/profile" push>           {/* 뒤로가기 가능 */}
+<Link href="/home" replace>          {/* 뒤로가기 불가 */}
+<Link href="/modal" asChild>         {/* 자식 요소를 Link로 */}
+  <Button>클릭</Button>
+</Link>
+```
+
+---
+
+## 7. 정리
+
+### 🎯 핵심 개념
+
+**Tabs = 앱의 메인 네비게이션**
+- 하단 고정 탭바
+- 파일명 자동 연결 (name → 파일명)
+- onClick 불필요 (자동 처리)
+
+**Link = 페이지 내부 이동**
+- 클릭 가능한 요소
+- href로 경로 지정
+- 버튼, 텍스트 등 어디든 사용
+
+### 📝 언제 뭘 쓸까?
+
+- **앱의 메인 화면 4-5개**: `Tabs`
+- **설정, 상세 페이지, 모달**: `Link`
+- **자주 전환하는 화면**: `Tabs`
+- **가끔 가는 화면**: `Link`
+
+---
+
+## 8. 다음 학습 주제
+
+- Stack 네비게이션 (앱 내부 페이지 쌓기)
+- useRouter 훅 (프로그래밍 방식 네비게이션)
+- 딥 링킹 (외부에서 특정 페이지 열기)

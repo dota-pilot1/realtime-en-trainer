@@ -1,0 +1,288 @@
+# React Native 초보자를 위한 기본 개념 정리
+
+## 작성일: 2025-11-14
+
+---
+
+## 1. 핵심 컴포넌트 이해하기
+
+### 📦 기본 React Native 컴포넌트
+
+```javascript
+import { StyleSheet } from 'react-native';
+```
+
+**StyleSheet**: CSS 스타일을 JavaScript 객체로 정의
+- 웹의 CSS와 비슷하지만 camelCase 사용
+- 예: `background-color` → `backgroundColor`
+
+---
+
+## 2. Expo Router 라우팅 시스템
+
+### 📂 파일 기반 라우팅 (Next.js와 동일)
+
+```
+app/
+├── _layout.tsx              → 루트 레이아웃 (전체 앱 설정)
+├── (tabs)/                  → 탭 그룹 (URL에 안 나타남)
+│   ├── _layout.tsx         → 탭 네비게이션 설정
+│   ├── index.tsx           → / (Home 탭)
+│   ├── chat.tsx            → /chat
+│   └── profile.tsx         → /profile
+```
+
+**중요 개념**:
+- `(tabs)`: Route Groups - URL에 나타나지 않는 논리적 폴더
+- `index.tsx`: 해당 폴더의 기본 페이지 (/)
+- `_layout.tsx`: 하위 페이지들의 레이아웃 정의
+
+### 🔗 Link 컴포넌트
+
+```javascript
+import { Link } from 'expo-router';
+
+<Link href="/modal">
+  <Link.Trigger>
+    <ThemedText>클릭</ThemedText>
+  </Link.Trigger>
+</Link>
+```
+
+- 페이지 이동을 담당
+- `href`: 이동할 경로
+- `Link.Trigger`: 클릭 가능한 영역
+- `Link.Menu`: 롱프레스 시 나타나는 메뉴
+
+---
+
+## 3. 커스텀 컴포넌트 이해하기
+
+### 🎨 ThemedText, ThemedView
+
+```javascript
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+```
+
+**ThemedText**: 다크모드/라이트모드를 자동으로 지원하는 텍스트
+- `type="title"`: 제목 스타일
+- `type="subtitle"`: 부제목 스타일
+- `type="defaultSemiBold"`: 세미볼드 텍스트
+
+**ThemedView**: 다크모드/라이트모드를 자동으로 지원하는 컨테이너
+- 웹의 `<div>`와 유사
+- 배경색이 테마에 따라 자동 변경
+
+### 🌊 ParallaxScrollView
+
+```javascript
+<ParallaxScrollView
+  headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
+  headerImage={<Image ... />}
+>
+  <ThemedView>콘텐츠</ThemedView>
+</ParallaxScrollView>
+```
+
+**역할**: 스크롤 시 헤더 이미지가 패럴랙스 효과로 움직이는 스크롤뷰
+- `headerBackgroundColor`: 라이트/다크 모드별 배경색
+- `headerImage`: 상단에 표시될 이미지
+
+### 👋 HelloWave
+
+```javascript
+import { HelloWave } from '@/components/hello-wave';
+
+<HelloWave />
+```
+
+**역할**: 손 흔드는 애니메이션 이모지
+- react-native-reanimated 라이브러리 사용 예제
+
+---
+
+## 4. 이미지 처리
+
+### 📸 expo-image
+
+```javascript
+import { Image } from 'expo-image';
+
+<Image
+  source={require('@/assets/images/partial-react-logo.png')}
+  style={styles.reactLogo}
+/>
+```
+
+**require()**: 로컬 이미지 파일 불러오기
+- `@/assets/images/`: 프로젝트의 assets 폴더
+- `@/`: 프로젝트 루트를 가리키는 별칭 (alias)
+
+---
+
+## 5. 스타일링 (StyleSheet)
+
+```javascript
+const styles = StyleSheet.create({
+  titleContainer: {
+    flexDirection: "row",     // 가로 배치
+    alignItems: "center",     // 세로 중앙 정렬
+    gap: 8,                   // 요소 간 간격
+  },
+  stepContainer: {
+    gap: 8,
+    marginBottom: 8,
+  },
+  reactLogo: {
+    height: 178,
+    width: 290,
+    bottom: 0,
+    left: 0,
+    position: "absolute",     // 절대 위치
+  },
+});
+```
+
+### 주요 CSS 속성 (camelCase)
+
+| 웹 CSS | React Native |
+|--------|--------------|
+| `background-color` | `backgroundColor` |
+| `flex-direction` | `flexDirection` |
+| `align-items` | `alignItems` |
+| `margin-bottom` | `marginBottom` |
+
+---
+
+## 6. 플랫폼 분기 처리
+
+```javascript
+import { Platform } from 'react-native';
+
+{Platform.select({
+  ios: "cmd + d",
+  android: "cmd + m",
+  web: "F12",
+})}
+```
+
+**Platform.select()**: OS별로 다른 값 반환
+- iOS, Android, Web에서 각각 다른 단축키 표시
+
+---
+
+## 7. 초보자가 꼭 알아야 할 개념 정리
+
+### ✅ 1순위 (필수)
+- **StyleSheet**: 스타일 정의 방법
+- **expo-router**: 파일 기반 라우팅
+- **ThemedView/ThemedText**: 기본 UI 컴포넌트
+- **import 경로**: `@/`는 프로젝트 루트
+
+### ✅ 2순위 (중요)
+- **Link**: 페이지 이동
+- **Platform**: OS별 분기
+- **Image**: 이미지 처리
+- **require()**: 로컬 파일 불러오기
+
+### ✅ 3순위 (나중에 배워도 됨)
+- **ParallaxScrollView**: 고급 스크롤 효과
+- **HelloWave**: 애니메이션 예제
+- **Link.Menu**: 롱프레스 메뉴
+
+---
+
+## 8. 코드 읽는 순서 (HomeScreen 예제)
+
+```
+1. import 확인
+   ↓
+2. function HomeScreen() 컴포넌트
+   ↓
+3. return 안의 JSX (화면 구조)
+   ↓
+4. const styles (스타일 정의)
+```
+
+### JSX 구조 읽기
+
+```javascript
+<ParallaxScrollView>           // 스크롤 가능한 컨테이너
+  <ThemedView>                 // 테마 적용된 박스
+    <ThemedText>텍스트</ThemedText>  // 테마 적용된 텍스트
+  </ThemedView>
+</ParallaxScrollView>
+```
+
+---
+
+## 9. 다음 단계로 나아가기
+
+### 🎯 학습 순서 추천
+
+1. **간단한 페이지 만들기**
+   - `chat.tsx`, `learn.tsx`, `profile.tsx` 수정해보기
+   - ThemedView + ThemedText로 기본 화면 구성
+
+2. **스타일 적용하기**
+   - StyleSheet로 레이아웃 변경
+   - Flexbox 개념 익히기
+
+3. **네비게이션 이해하기**
+   - Link로 페이지 이동 추가
+   - Tabs 설정 커스터마이징
+
+4. **상태 관리 배우기**
+   - useState 사용법
+   - 버튼 클릭 시 텍스트 변경
+
+---
+
+## 10. 실전 팁
+
+### 💡 개발 도구
+
+**개발자 도구 열기**:
+- iOS: `cmd + d`
+- Android: `cmd + m`
+- Web: `F12`
+
+**자동 새로고침**:
+- 파일 저장하면 자동으로 반영됨 (Fast Refresh)
+
+**에러 확인**:
+- 브라우저 콘솔 확인
+- Metro Bundler 터미널 로그 확인
+
+### 📚 유용한 리소스
+
+- Expo 공식 문서: https://docs.expo.dev/
+- React Native 공식 문서: https://reactnative.dev/
+- Material Icons: https://icons.expo.fyi/
+
+---
+
+## 11. 현재 프로젝트 구조 요약
+
+```
+realtime-rn-trainer/
+├── app/
+│   ├── _layout.tsx          # 전체 앱 설정 (anchor: '(tabs)')
+│   └── (tabs)/
+│       ├── _layout.tsx      # 4개 탭 설정
+│       ├── index.tsx        # Home 화면 (이 파일)
+│       ├── chat.tsx         # Chat 화면
+│       ├── learn.tsx        # Learn 화면
+│       └── profile.tsx      # Profile 화면
+├── components/              # 재사용 컴포넌트
+│   ├── themed-text.tsx
+│   ├── themed-view.tsx
+│   └── ui/
+│       └── icon-symbol.tsx  # 아이콘 매핑
+└── assets/                  # 이미지, 폰트 등
+```
+
+---
+
+**다음 학습 주제**: useState를 사용한 상태 관리 및 버튼 클릭 이벤트

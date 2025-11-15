@@ -1,0 +1,23 @@
+1. `(tabs)`는 그룹핑 폴더 (Route Groups)**
+- ✅ 맞아요! `(tabs)`는 **라우팅 경로에 영향 안 미칩니다**
+- 단순히 파일을 조직화하기 위한 논리적 그룹
+- URL에 `(tabs)`가 나타나지 않음
+
+**2. Next.js처럼 폴더 기반 라우터**
+- ✅ 맞아요! **Expo Router는 Next.js의 App Router와 거의 동일**
+- 파일 시스템 기반 라우팅
+- `app/` 폴더가 라우트 루트
+
+**3. 프로젝트 루트**
+- ❌ `app/(tabs)/index.tsx`는 프로젝트 루트가 **아닙니다**
+- ✅ **진짜 루트**: `app/_layout.tsx` (Root Layout)
+- 하지만 `anchor: '(tabs)'` 설정으로 **(tabs) 그룹이 기본 화면**으로 설정됨
+
+**라우팅 경로**:
+```
+app/_layout.tsx              → / (실제 루트, 보이지 않음)
+app/(tabs)/_layout.tsx       → / (anchor 설정으로 기본)
+app/(tabs)/index.tsx         → / (Home 탭)
+app/(tabs)/chat.tsx          → /chat
+app/(tabs)/learn.tsx         → /learn
+app/(tabs)/profile.tsx       → /profile

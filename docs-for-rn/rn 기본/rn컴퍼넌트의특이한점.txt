@@ -1,0 +1,347 @@
+# React Native의 특이한 점 - Next.js/React와 비교
+
+## 작성일: 2025-11-14
+
+---
+
+## 1. 점(.) 문법 컴포넌트
+
+### 🔍 Tabs.Screen 같은 문법이란?
+
+```javascript
+<Tabs>
+  <Tabs.Screen name="chat" />
+</Tabs>
+```
+
+**이것은 JavaScript 객체의 프로퍼티입니다!**
+
+---
+
+## 2. 실제 구조 이해하기
+
+### 내부 구현 (단순화)
+
+```javascript
+// Expo Router 내부 (예시)
+const Tabs = () => { ... };        // 메인 컴포넌트
+Tabs.Screen = () => { ... };       // Screen 컴포넌트
+
+export { Tabs };
+```
+
+### 사용 방법
+
+```javascript
+import { Tabs } from "expo-router";
+
+// Tabs는 객체이면서 동시에 컴포넌트
+<Tabs>                    // Tabs 컴포넌트
+  <Tabs.Screen />         // Tabs.Screen 컴포넌트
+</Tabs>
+```
+
+---
+
+## 3. 일반 React와 비교
+
+### ❌ 일반 React 방식
+
+```javascript
+// 별도로 import 필요
+import { Tabs, Screen } from "some-library";
+
+<Tabs>
+  <Screen name="chat" />
+</Tabs>
+```
+
+### ✅ React Native / Expo Router 방식
+
+```javascript
+// 하나만 import
+import { Tabs } from "expo-router";
+
+<Tabs>
+  <Tabs.Screen name="chat" />
+</Tabs>
+```
+
+---
+
+## 4. 왜 이런 문법을 사용할까?
+
+### 📦 네임스페이스 (Namespace)
+
+**장점**:
+1. **명확성**: `Tabs.Screen`을 보면 "Tabs의 Screen"임을 바로 알 수 있음
+2. **충돌 방지**: `Screen`이라는 흔한 이름이 다른 컴포넌트와 충돌 방지
+3. **그룹화**: 관련된 컴포넌트를 논리적으로 묶음
+
+**예시**:
+```javascript
+<Link>
+  <Link.Trigger>클릭</Link.Trigger>
+  <Link.Menu>
+    <Link.MenuAction title="삭제" />
+  </Link.Menu>
+</Link>
+```
+
+→ Link 관련 컴포넌트들이 모두 `Link.XXX` 형태로 그룹화
+
+---
+
+## 5. 다른 라이브러리에서도 사용하는 패턴
+
+### 📚 React Native 생태계
+
+```javascript
+// React Navigation
+import { Stack } from "@react-navigation/stack";
+<Stack.Navigator>
+  <Stack.Screen name="Home" />
+</Stack.Navigator>
+
+// Expo Router
+import { Tabs } from "expo-router";
+<Tabs>
+  <Tabs.Screen name="chat" />
+</Tabs>
+
+// Expo Router Link
+import { Link } from "expo-router";
+<Link>
+  <Link.Trigger>클릭</Link.Trigger>
+  <Link.Menu>메뉴</Link.Menu>
+</Link>
+```
+
+---
+
+## 6. Next.js와 비교
+
+### Next.js (App Router)
+
+```javascript
+// 파일 기반 라우팅만 사용
+// app/layout.tsx
+export default function Layout({ children }) {
+  return <html>{children}</html>;
+}
+
+// 명시적 컴포넌트 선언 없음
+```
+
+### React Native (Expo Router)
+
+```javascript
+// 파일 기반 + 명시적 선언
+// app/(tabs)/_layout.tsx
+import { Tabs } from "expo-router";
+
+export default function TabLayout() {
+  return (
+    <Tabs>
+      <Tabs.Screen name="index" />   // 명시적 선언 필요
+      <Tabs.Screen name="chat" />
+    </Tabs>
+  );
+}
+```
+
+**차이점**:
+- **Next.js**: 파일만 만들면 자동 라우트
+- **Expo Router**: 파일 + `Tabs.Screen` 선언 필요
+
+---
+
+## 7. 점(.) 문법 컴포넌트 만들기
+
+### 직접 만들어보기
+
+```javascript
+// MyCard.tsx
+function MyCard({ children }) {
+  return <div className="card">{children}</div>;
+}
+
+// Header를 MyCard의 프로퍼티로 추가
+MyCard.Header = function CardHeader({ children }) {
+  return <div className="header">{children}</div>;
+};
+
+MyCard.Body = function CardBody({ children }) {
+  return <div className="body">{children}</div>;
+};
+
+export { MyCard };
+```
+
+### 사용 방법
+
+```javascript
+import { MyCard } from "./MyCard";
+
+<MyCard>
+  <MyCard.Header>제목</MyCard.Header>
+  <MyCard.Body>내용</MyCard.Body>
+</MyCard>
+```
+
+---
+
+## 8. React Native의 다른 특이한 점들
+
+### 1. HTML 태그 대신 컴포넌트 사용
+
+```javascript
+// ❌ 웹 (HTML)
+<div>
+  <p>텍스트</p>
+  <button>버튼</button>
+</div>
+
+// ✅ React Native
+import { View, Text, TouchableOpacity } from "react-native";
+
+<View>
+  <Text>텍스트</Text>
+  <TouchableOpacity>버튼</TouchableOpacity>
+</View>
+```
+
+### 2. 스타일링 방식
+
+```javascript
+// ❌ 웹 (CSS)
+<div className="container" style="color: red;">
+
+// ✅ React Native (StyleSheet)
+import { StyleSheet } from "react-native";
+
+<View style={styles.container}>
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: "red",  // camelCase
+  },
+});
+```
+
+### 3. 이벤트 핸들러
+
+```javascript
+// ❌ 웹
+<button onClick={handleClick}>클릭</button>
+
+// ✅ React Native
+import { TouchableOpacity } from "react-native";
+
+<TouchableOpacity onPress={handleClick}>
+  <Text>클릭</Text>
+</TouchableOpacity>
+```
+
+### 4. 스크롤 처리
+
+```javascript
+// ❌ 웹 (자동 스크롤)
+<div style={{ overflow: "scroll" }}>
+
+// ✅ React Native (명시적 컴포넌트)
+import { ScrollView } from "react-native";
+
+<ScrollView>
+  <Text>긴 내용...</Text>
+</ScrollView>
+```
+
+---
+
+## 9. 정리표
+
+| 항목 | 웹 (HTML/React) | React Native |
+|------|-----------------|--------------|
+| **컨테이너** | `<div>` | `<View>` |
+| **텍스트** | `<p>`, `<span>` | `<Text>` |
+| **버튼** | `<button>` | `<TouchableOpacity>` |
+| **이미지** | `<img>` | `<Image>` |
+| **스크롤** | 자동 | `<ScrollView>` |
+| **입력** | `<input>` | `<TextInput>` |
+| **스타일** | CSS 클래스 | StyleSheet 객체 |
+| **이벤트** | `onClick` | `onPress` |
+| **점 문법** | 드물게 사용 | 매우 흔함 |
+
+---
+
+## 10. 왜 React Native는 이렇게 다를까?
+
+### 🎯 이유
+
+1. **네이티브 UI**: HTML이 아닌 iOS/Android 네이티브 UI 사용
+   - `<View>` → iOS의 `UIView`, Android의 `View`
+   - `<Text>` → iOS의 `UILabel`, Android의 `TextView`
+
+2. **플랫폼 차이**: iOS/Android가 각각 다른 UI 시스템 사용
+   - 공통 추상화 계층 필요
+   - `TouchableOpacity`가 각 플랫폼의 터치 이벤트를 통합
+
+3. **성능 최적화**: 명시적 컴포넌트로 렌더링 최적화
+   - `ScrollView`는 네이티브 스크롤 사용
+   - 웹의 자동 스크롤보다 빠름
+
+---
+
+## 11. 초보자가 헷갈리는 포인트
+
+### ❓ "왜 Tabs.Screen인가요? Screen만 쓰면 안 되나요?"
+
+**안 됩니다!** Screen은 Tabs의 프로퍼티이기 때문입니다.
+
+```javascript
+// ❌ 작동 안 함
+import { Screen } from "expo-router";  // Screen은 export 안 됨
+
+// ✅ 올바른 방법
+import { Tabs } from "expo-router";
+<Tabs.Screen />
+```
+
+### ❓ "Link.Trigger, Link.Menu도 마찬가지인가요?"
+
+**맞습니다!** 모두 Link 객체의 프로퍼티입니다.
+
+```javascript
+import { Link } from "expo-router";
+
+<Link>
+  <Link.Trigger />    // Link의 Trigger 프로퍼티
+  <Link.Menu />       // Link의 Menu 프로퍼티
+</Link>
+```
+
+---
+
+## 12. 핵심 정리
+
+### 🎯 점(.) 문법 컴포넌트란?
+
+- **JavaScript 객체 프로퍼티**로 정의된 컴포넌트
+- 네임스페이스 역할로 관련 컴포넌트 그룹화
+- React Native 생태계에서 매우 흔한 패턴
+
+### 📝 기억할 것
+
+1. `Tabs.Screen`, `Link.Trigger` → 객체.프로퍼티 문법
+2. 명확성과 충돌 방지를 위한 디자인 패턴
+3. 일반 React보다 더 명시적이고 구조화됨
+
+---
+
+## 13. 다음 학습 주제
+
+- React Native 핵심 컴포넌트 (View, Text, ScrollView 등)
+- StyleSheet 심화
+- Flexbox 레이아웃
+- 터치 이벤트 처리 (onPress vs onClick)
